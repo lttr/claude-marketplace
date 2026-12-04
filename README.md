@@ -170,38 +170,6 @@ claude plugin install writing@lttr-claude-marketplace --scope local
 
 See [plugins/writing/README.md](./plugins/writing/README.md) for detailed documentation.
 
-### Nuxt Plugin
-
-Comprehensive Nuxt.js development guidance with Vue best practices, auto-imports awareness, and library-specific patterns.
-
-> **Note:** this plugin is old and not actively maintained. Its reference docs have not been refreshed since early 2026, so parts may lag behind current Nuxt and module releases.
-
-**Features:**
-
-- Vue 3 composition API best practices
-- Nuxt 3 auto-imports awareness (no manual imports needed)
-- Pinia state management patterns
-- VueUse composables integration
-- Drizzle ORM with db0 support
-- Nuxt UI, Nuxt Content, Nuxt Image, and Nuxt i18n guidance
-- Tailwind CSS conventions
-
-**Slash commands:**
-
-- `/nuxt:prime:framework` - Load Nuxt framework patterns and conventions into context
-- `/nuxt:prime:components` - Load Vue component patterns and best practices into context
-- `/nuxt:upgrade:minor` - Upgrade Nuxt within the current major, fix issues, report what changed
-- `/nuxt:upgrade:tsconfig` - Migrate tsconfig to Nuxt v4 project references structure
-
-**Installation:**
-
-```shell
-claude plugin marketplace add lttr/claude-marketplace --scope local
-claude plugin install nuxt@lttr-claude-marketplace --scope local
-```
-
-See [plugins/nuxt/README.md](./plugins/nuxt/README.md) for detailed documentation.
-
 ### Video to Article Plugin
 
 Automated workflow for converting lecture videos into transcripts, outlines, and article drafts using ffmpeg and ElevenLabs API.
@@ -239,50 +207,11 @@ Or install directly:
 ```shell
 claude plugin install cc@lttr-claude-marketplace --scope local
 claude plugin install dev-azdo@lttr-claude-marketplace --scope local
-claude plugin install nuxt@lttr-claude-marketplace --scope local
 claude plugin install video-to-article@lttr-claude-marketplace --scope local
 claude plugin install aiwork@lttr-claude-marketplace --scope local
 claude plugin install browser@lttr-claude-marketplace --scope local
 claude plugin install writing@lttr-claude-marketplace --scope local
 ```
-
-## Deprecated Plugins
-
-### Dev Flow / `df` (archived)
-
-The `df` plugin has been split along the line that actually divided it — dependency on the `az` CLI — and is no longer published. The source remains in [`_archived/dev-flow/`](./_archived/dev-flow) for reference.
-
-**Migration checklist:**
-
-- Uninstall it: `claude plugin uninstall df@lttr-claude-marketplace`
-- Install the replacements you actually need: `dev-azdo` for the Azure DevOps skills, `aiwork` for `triage` and `code-review-diff`
-- Retarget invocations in your `CLAUDE.md`, scripts, and shell wrappers:
-
-| Was                    | Now                        |
-| ---------------------- | -------------------------- |
-| `/df:feature-branch`   | `/dev-azdo:feature-branch` |
-| `/df:pr`               | `/dev-azdo:pr`             |
-| `/df:pr-comments`      | `/dev-azdo:pr comments`    |
-| `/df:ticket`           | `/dev-azdo:ticket state`   |
-| `/df:insights`         | removed in `dev-azdo` 2.0  |
-| `/df:triage`           | `/aiwork:triage`           |
-| `/df:code-review-diff` | `/aiwork:code-review-diff` |
-
-The Atlassian MCP server, which `dev-flow` carried, is no longer shipped here. Add it to your own MCP config if you want Confluence search; without it, `triage` searches local docs only.
-
-### Browser Tools (archived)
-
-The `browser-tools` plugin has been deprecated and is no longer published through this marketplace. The source remains in [`_archived/browser-tools/`](./_archived/browser-tools) for reference.
-
-Use the `browser` plugin instead - CLI-driven browser automation on top of `playwright-cli`, with snapshot/click/fill by ref, a headed hand-off skill, a page feedback toolbar, and an element picker (`/browser:pick` replaces `browser-pick`).
-
-**Migration checklist** (if you were using `browser-tools`):
-
-- Uninstall the plugin: `claude plugin uninstall browser-tools@lttr-claude-marketplace`
-- Remove any `browser-tools` references from your global `~/.claude/CLAUDE.md` (or project `CLAUDE.md`) and point them at the `browser` plugin's skills. Common places to check:
-  - "Browser Usage" guidance that tells Claude to load `browser-tools` for UI testing, debugging, screenshots, or render verification
-  - "Element picking" instructions that reference the `browser-pick` tool (e.g. "when I say 'let me pick an element'…")
-- If `/tmp/chrome-profile-browser-tools` exists (created when running with `--profile`), remove it: `trash-put /tmp/chrome-profile-browser-tools`
 
 ## For Plugin Developers
 

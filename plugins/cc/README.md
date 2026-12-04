@@ -44,21 +44,6 @@ Claude Code has no native, lightweight way to start a follow-up session. The exi
 
 - **cc:handoff** (explicit) - Write `~/.claude/custom-handoff.md` so a fresh Claude session can resume current work. Load it in a new session with a small loader script that `exec`s `claude` with the file contents as the first prompt.
 
-### Deprecated Commands
-
-The following commands were removed in favor of native Claude Code alternatives:
-
-| Removed command             | Use instead |
-| --------------------------- | ----------- |
-| `/cc:list:builtin-commands` | `/help`     |
-| `/cc:list:custom-commands`  | `/skills`   |
-| `/cc:list:custom-skills`    | `/skills`   |
-| `/cc:list:builtin-agents`   | `/agents`   |
-| `/cc:list:custom-agents`    | `/agents`   |
-| `/cc:list:mcp-tools`        | `/mcp`      |
-| `/cc:list:memory`           | `/memory`   |
-| `/cc:list:plugins`          | `/plugin`   |
-
 ## Usage
 
 ### Creating a Plugin
