@@ -1,5 +1,8 @@
-#!/usr/bin/env -S deno run --allow-run --allow-env --allow-read --allow-net
-import $ from "jsr:@david/dax"
+#!/usr/bin/env node
+import { spawn } from "node:child_process"
+import { readdir, readFile } from "node:fs/promises"
+import { homedir } from "node:os"
+import { join } from "node:path"
 
 // --- Types ---
 
@@ -41,9 +44,7 @@ interface Output {
 
 // --- Config ---
 
-const CONFIG_DIR =
-  Deno.env.get("CLAUDE_CONFIG_DIR") ??
-  `${Deno.env.get("HOME") ?? Deno.env.get("USERPROFILE")}/.claude`
+const CONFIG_DIR = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude")
 const STATE_PATH = `${CONFIG_DIR}/custom-cache/cc-changelog-state.json`
 const SKILLS_DIR = `${CONFIG_DIR}/skills`
 const COMMANDS_DIR = `${CONFIG_DIR}/commands`
@@ -80,9 +81,28 @@ const SKIP_KEYWORDS = ["windows", "wsl", "vscode", "vs code", "sdk"]
 
 // --- Helpers ---
 
+/** Run a command (argument list, no shell) and return its stdout. */
+function run(
+  cmd: string,
+  args: string[],
+  { check = true } = {},
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { stdio: ["ignore", "pipe", "inherit"] })
+    let stdout = ""
+    child.stdout.setEncoding("utf8").on("data", (d: string) => (stdout += d))
+    child.on("error", reject)
+    child.on("close", (code) => {
+      if (check && code !== 0)
+        reject(new Error(`${cmd} ${args.join(" ")} exited with ${code}`))
+      else resolve(stdout)
+    })
+  })
+}
+
 async function readJson<T>(path: string): Promise<T | null> {
   try {
-    const text = await Deno.readTextFile(path)
+    const text = await readFile(path, "utf8")
     return JSON.parse(text) as T
   } catch {
     return null
@@ -121,10 +141,11 @@ function parseVersions(changelog: string): VersionEntry[] {
 /** Fetch release dates from GitHub and return a version -> date map */
 async function fetchReleaseDates(): Promise<Map<string, string>> {
   const jq = '.[] | "\\(.tag_name) \\(.published_at)"'
-  const output =
-    await $`gh api repos/anthropics/claude-code/releases --paginate --jq ${jq}`
-      .noThrow()
-      .text()
+  const output = await run(
+    "gh",
+    ["api", "repos/anthropics/claude-code/releases", "--paginate", "--jq", jq],
+    { check: false },
+  )
   const map = new Map<string, string>()
   for (const line of output.trim().split("\n")) {
     if (!line.trim()) continue
@@ -188,11 +209,12 @@ function filterVersionsInWindow(
 async function collectSkills(): Promise<string[]> {
   const skills: string[] = []
   try {
-    for await (const entry of Deno.readDir(SKILLS_DIR)) {
-      if (!entry.isDirectory) continue
+    for (const entry of await readdir(SKILLS_DIR, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue
       try {
-        const content = await Deno.readTextFile(
+        const content = await readFile(
           `${SKILLS_DIR}/${entry.name}/SKILL.md`,
+          "utf8",
         )
         const nameMatch = content.match(/^name:\s*(.+)$/m)
         skills.push(nameMatch ? nameMatch[1].trim() : entry.name)
@@ -209,8 +231,8 @@ async function collectSkills(): Promise<string[]> {
 async function collectCommands(): Promise<string[]> {
   const commands: string[] = []
   try {
-    for await (const entry of Deno.readDir(COMMANDS_DIR)) {
-      const name = entry.name.replace(/\.md$/, "")
+    for (const entry of await readdir(COMMANDS_DIR)) {
+      const name = entry.replace(/\.md$/, "")
       commands.push(name)
     }
   } catch {
@@ -282,18 +304,28 @@ async function collectSettings(): Promise<{
 
 async function fetchChangelog(): Promise<string> {
   // Raw media type: the JSON `content` field is empty for files over 1 MB
-  return await $`gh api -H ${"Accept: application/vnd.github.raw"} repos/anthropics/claude-code/contents/CHANGELOG.md`
-    .stdin("null")
-    .text()
+  return await run("gh", [
+    "api",
+    "-H",
+    "Accept: application/vnd.github.raw",
+    "repos/anthropics/claude-code/contents/CHANGELOG.md",
+  ])
 }
 
 // --- System prompt diff ---
 
 async function fetchTags(): Promise<string[]> {
-  const output =
-    await $`gh api repos/marckrenn/claude-code-changelog/tags --paginate --jq '.[].name'`
-      .noThrow()
-      .text()
+  const output = await run(
+    "gh",
+    [
+      "api",
+      "repos/marckrenn/claude-code-changelog/tags",
+      "--paginate",
+      "--jq",
+      ".[].name",
+    ],
+    { check: false },
+  )
   return output.trim().split("\n").filter(Boolean)
 }
 
@@ -329,10 +361,16 @@ async function fetchSystemPromptDiff(
   if (!oldTag || oldTag === newTag) return { prompt: null, flags: null }
 
   try {
-    const diffOutput =
-      await $`gh api repos/marckrenn/claude-code-changelog/compare/${oldTag}...${newTag} --jq '.files[] | {filename, patch}'`
-        .noThrow()
-        .text()
+    const diffOutput = await run(
+      "gh",
+      [
+        "api",
+        `repos/marckrenn/claude-code-changelog/compare/${oldTag}...${newTag}`,
+        "--jq",
+        ".files[] | {filename, patch}",
+      ],
+      { check: false },
+    )
 
     let prompt: string | null = null
     let flags: string | null = null
@@ -453,7 +491,7 @@ function scoreEntry(
 // --- CLI args ---
 
 function parseLookbackDays(): number | undefined {
-  for (const arg of Deno.args) {
+  for (const arg of process.argv.slice(2)) {
     const match = arg.match(/^--lookback-days=(\d+)$/)
     if (match) return Number(match[1])
   }
@@ -465,7 +503,7 @@ function parseLookbackDays(): number | undefined {
 async function main() {
   const lookbackDays = parseLookbackDays()
   const state = await readState()
-  const currentVersion = (await $`claude --version`.text())
+  const currentVersion = (await run("claude", ["--version"]))
     .trim()
     .replace(/[^0-9.]/g, "")
     .replace(/^\.+|\.+$/g, "")
