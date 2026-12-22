@@ -68,10 +68,10 @@ Use `--lookback-days` when the user asks for changes from a specific time period
 
 3. If the `versions` array is empty, say: "You're up to date! No new changes since {currentVersion}." Do NOT advance the watermark.
 
-4. **After presenting results to the user**, advance the watermark so the same changes aren't shown again:
+4. **After presenting results to the user**, advance the watermark so the same changes aren't shown again. Pass the newest version you presented (`versions[0].version` from the JSON), because Claude Code may have auto-updated since:
 
 ```bash
-node ${CLAUDE_SKILL_DIR}/scripts/cc-changelog-advance.ts 2>/dev/null
+node ${CLAUDE_SKILL_DIR}/scripts/cc-changelog-advance.ts <versions[0].version>
 ```
 
 Only run this AFTER the changelog summary is fully rendered. Never run it if the versions array was empty.
