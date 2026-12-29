@@ -7,28 +7,18 @@ argument-hint: [ticket-path-or-description]
 
 # Implement
 
-Follows the `aiwork-protocol` skill. Don't enter plan mode — the ticket is the plan. One work item, one pass, this session; for a whole spec with a ticket graph use `/implement-spec`.
+Implement one work item in this session, following the `aiwork-protocol` skill.
 
-## Resolve input
+`$ARGUMENTS` is a ticket, a small spec or an inline description. Stop and say so if a ticket is not `ready` or one of its `blocked_by` tickets is not `done`. If the work is too big for one pass, stop and suggest `/aiwork:implement-spec` when it has tickets, or `/aiwork:to-spec` when it has no spec yet. Otherwise set the ticket to `in-progress` and start.
 
-`$ARGUMENTS` is one of:
+Meet the acceptance criteria, with tests for the behaviour at the seams the spec names. Once the project's checks pass, call these with the Skill tool, in this order. Don't do their work by hand instead:
 
-- **Ticket path**: use directly. Verify the ticket is `status: ready` and every `blocked_by` ticket is `status: done`; if not, warn and ask.
-- **Inline description**: if trivial (fits one session, obvious approach), treat it as the work item. If non-trivial, stop and suggest `/to-spec`.
-- **Spec/PRD or task folder path**: if it has a `tickets/` folder, or is too big for one pass, stop and suggest `/implement-spec`. A small ticketless spec is a valid work item: take it.
+1. `simplify`, unless the diff is trivial.
+2. `code-review` with `medium --fix`. Wait for its result, then fix or report what it left open.
+3. The project's `verify` skill with the ticket path, to confirm the criteria in the running app. If the project has none, run the app yourself and suggest creating one.
 
-## Do
+If code changes after a step, re-run the checks, and verify again if behaviour could be affected.
 
-1. Set ticket `status: in-progress` (if working from a ticket).
-2. Implement. Use `/tdd` where possible, at the seams recorded in the spec's Testing Decisions section.
-3. Tidy the diff yourself — naming, duplication, dead scaffolding. Not `/simplify`: its reviewers would rediscover context you already have. Skip for a mechanical edit.
-4. Run the project's check command (see its scripts). Green before anything below.
-5. Run `/verify <ticket-path>` so it verifies the ticket's acceptance criteria, not just the diff. Check off `- [ ]` → `- [x]` for each criterion it passed.
-6. Run `/code-review low --fix`. Re-run the checks if it changed code.
-7. Set ticket `status: done` and `verified:` to the passes that ran (`checks`, `behaviour`, `ux`, `review`), then commit. Do not ask. Report what was done and anything left open.
+Keep the ticket's `status`, criteria and `verified:` true to what actually ran. If something can't be verified, leave it `in-progress` and say why in `implementation-notes.md`. A spec you implemented whole ends at `agent-done`, never `done`: that is the human's sign-off. Finishing one ticket leaves its spec's status alone.
 
-When the work item is a whole spec rather than a ticket, the same upkeep applies to the spec's own `status` if it carries one: `in-progress` at the start, `agent-done` at the end. Never `done`: that is the human's sign-off once they have checked the feature, the UX and the code. Say so when you report. A single ticket finishing says nothing about its spec, so leave the spec's status alone in that case.
-
-Stopping is hooked: the plugin's `verified-gate` holds the turn when a ticket claims `done` without an on-app pass (`behaviour`, `ux` or `human` in `verified:`) or with unticked acceptance criteria. Set the frontmatter because the passes ran, never to get past the hook. If a pass genuinely cannot run, leave the ticket `in-progress` and say why in `implementation-notes.md`. See `/aiwork:implement-spec` for details.
-
-Record a note in the task folder's `implementation-notes.md` per `aiwork-protocol` when the reader must act on it: work only a human can finish, anything left unverified, a spec ambiguity you resolved, a deliberate deviation. A few sentences, never a log of what you built. Nothing to note is the normal case.
+Commit without asking, then report what is done and what is still open.
