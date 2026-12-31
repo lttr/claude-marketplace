@@ -1,34 +1,54 @@
 ---
 name: implement
-description: Implement a single ticket or a small inline change in one pass, in this session.
+description: Implement a ticket, a spec, or an inline task in one go, in this session, from code to a reviewed and verified set of commits.
 disable-model-invocation: true
-argument-hint: [ticket-path-or-description]
+argument-hint: [spec-ticket-folder-or-description]
 ---
 
 # Implement
 
-Follows the `aiwork-protocol` skill. Don't enter plan mode — the ticket is the plan. One work item, one pass, this session; for a whole spec with a ticket graph use `/implement-spec`.
+Take `$ARGUMENTS` from settled intent to commits the user can review. Follows the `aiwork-protocol` skill. Don't enter plan mode, and don't split the work across implementer subagents: one session that keeps its context does the whole thing.
 
-## Resolve input
+The order below matters. How you do each step, and whether a conditional step applies, is your judgment.
 
-`$ARGUMENTS` is one of:
+## Before code
 
-- **Ticket path**: use directly. Verify the ticket is `status: ready` and every `blocked_by` ticket is `status: done`; if not, warn and ask.
-- **Inline description**: if trivial (fits one session, obvious approach), treat it as the work item. If non-trivial, stop and suggest `/to-spec`.
-- **Spec/PRD or task folder path**: if it has a `tickets/` folder, or is too big for one pass, stop and suggest `/implement-spec`. A small ticketless spec is a valid work item: take it.
+Resolve the input: a ticket, a spec or plan, a task folder, or a description. With no argument, take the most recent task folder. Tickets in a folder are a checklist to work through in `blocked_by` order. If some of the work is already committed, continue from there.
 
-## Do
+Stop and ask only when a wrong guess would be expensive: the spec contradicts itself or the code, a decision that shapes the design is open, the `intent.md` isn't `accepted`, a blocking ticket isn't done, or a service or credential the work needs is missing. Settle smaller gaps yourself and record them.
 
-1. Set ticket `status: in-progress` (if working from a ticket).
-2. Implement. Use `/tdd` where possible, at the seams recorded in the spec's Testing Decisions section.
-3. Tidy the diff yourself — naming, duplication, dead scaffolding. Not `/simplify`: its reviewers would rediscover context you already have. Skip for a mechanical edit.
-4. Run the project's check command (see its scripts). Green before anything below.
-5. Run `/verify <ticket-path>` so it verifies the ticket's acceptance criteria, not just the diff. Check off `- [ ]` → `- [x]` for each criterion it passed.
-6. Run `/code-review low --fix`. Re-run the checks if it changed code.
-7. Set ticket `status: done` and `verified:` to the passes that ran (`checks`, `behaviour`, `ux`, `review`), then commit. Do not ask. Report what was done and anything left open.
+Unless the spec settles the approach, compare two and take the one with fewer new concepts. Look for existing helpers before writing new ones.
 
-When the work item is a whole spec rather than a ticket, the same upkeep applies to the spec's own `status` if it carries one: `in-progress` at the start, `agent-done` at the end. Never `done`: that is the human's sign-off once they have checked the feature, the UX and the code. Say so when you report. A single ticket finishing says nothing about its spec, so leave the spec's status alone in that case.
+Note the commit before this work started as `<base>`, and commit only your own changes. Set the ticket or spec to `in-progress`.
 
-Stopping is hooked: the plugin's `verified-gate` holds the turn when a ticket claims `done` without an on-app pass (`behaviour`, `ux` or `human` in `verified:`) or with unticked acceptance criteria. Set the frontmatter because the passes ran, never to get past the hook. If a pass genuinely cannot run, leave the ticket `in-progress` and say why in `implementation-notes.md`. See `/aiwork:implement-spec` for details.
+## Checks
 
-Record a note in the task folder's `implementation-notes.md` per `aiwork-protocol` when the reader must act on it: work only a human can finish, anything left unverified, a spec ambiguity you resolved, a deliberate deviation. A few sentences, never a log of what you built. Nothing to note is the normal case.
+The **full check** is the project's own command for types, lint, tests and build. A **focused check** is the types plus the tests that cover what you just touched.
+
+- While working, run focused checks.
+- The full check must be green twice: on the implementation commit, so the simplify diff has a sound baseline, and on the final code. For commits in between, a focused check is enough, unless the full check takes under a minute or so. Then run it every time.
+- Never run a check again on code it already passed. If a git hook runs the full check on commit, that commit is the run. Never bypass a hook.
+
+## Steps
+
+1. **Implement.** Test the acceptance criteria at the seams the spec names. For a bug, see the test fail first. Commit. Work with several separable parts gets a commit for each, and the full check on the last one.
+2. **Simplify**, unless the change is mechanical or tiny (around 30 lines). Run `/simplify <base>..HEAD`, check, and commit its edits **alone**, so the user can compare before and after. If an edit breaks a check, drop that edit instead of repairing it. If nothing changed, there is no commit.
+3. **Review** `<base>..HEAD`. Start these together, and don't edit until all have returned.
+   - `/code-review medium <base>..HEAD`, unless the change adds no logic. Leave out `--fix`.
+   - When there is a written spec or ticket, one fresh read-only subagent. Give it the spec path and the range, not your reasoning, and ask: what is missing, wrong or unrequested? Would another design remove whole parts of this? Which criteria have no test that would fail if they broke? Bugs and style are out of its scope.
+   - `/security-review` as well, when the change touches auth, permissions, money, uploads, migrations, CI or public endpoints.
+4. **Fix** the findings you can confirm against the code, a claimed bug with a failing test. Decline the rest with a reason. A different design is the user's decision: report it, don't rebuild. Commit the fixes separately from the simplify commit. One round, no second review.
+5. **Verify.** Get the full check green on the final code, then run `/verify` against the acceptance criteria. It comes last because any later edit makes its evidence stale. After a fix, repeat the full check and the criteria the fix could affect.
+6. **Close.** Tick the criteria that passed and update the frontmatter as below. Commit.
+
+After two failed attempts at the same problem, stop and report it.
+
+## Status
+
+- A ticket becomes `done` only in the last step, with the passes that ran in `verified:` (`checks`, `behaviour`, `ux`, `review`). The `verified-gate` hook holds the turn otherwise. If a pass can't run, leave the ticket `in-progress` and say why in `implementation-notes.md`.
+- When the work covered a whole spec, set the spec to `agent-done`, never `done`: accepting it is the user's call. One ticket finishing says nothing about its spec.
+- Write to `implementation-notes.md` only what the reader must act on or would be misled without: work only a human can do, anything unverified, a gap you settled, a deviation. Usually nothing.
+
+## Report
+
+Keep it short: the commits, with the `git show <sha>` that displays the simplify pass; which checks and passes ran, on which commit; what you skipped and why; declined findings; decisions left for the user. Don't push or open a pull request unless asked.

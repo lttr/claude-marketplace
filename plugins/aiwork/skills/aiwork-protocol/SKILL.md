@@ -78,7 +78,7 @@ Write each area's spec lazily, when its turn comes. Don't spec wave 4 during wav
 - **review** — code review report. Carries `reviewed_sha:` in frontmatter, the commit the review actually read
 - **notes** — findings, decisions from implementation
 - **implementation-notes** — short log kept by `/implement`, for what the reader must act on. Work only a human can finish, anything left unverified, decisions taken where the spec was silent, deviations, contradicted assumptions, a stopped chain. Never what was built or tested. Many tickets warrant no entry.
-- **tickets/** — subfolder of vertical-slice tickets, one file per ticket (`NN_slug.md`, numbered in dependency order), `status` + `blocked_by` in frontmatter; created by `/to-tickets`, worked by `/implement-spec` (or `/implement` for a single ticket)
+- **tickets/** — subfolder of vertical-slice tickets, one file per ticket (`NN_slug.md`, numbered in dependency order), `status` + `blocked_by` in frontmatter; created by `/to-tickets`, worked by `/implement`, one ticket or the whole folder
 - **docs/** — subfolder for downloaded external docs
 
 Custom types (`cascade-map.md`, `checklist.md`) are fine when they fit better.
@@ -108,7 +108,7 @@ Common fields: `ticket`, `references`, `superseded_by`. Avoid fields that need m
 
 ### `status` on intent artifacts
 
-`proposed` (an idea parked, not yet decided), `accepted` (going ahead), or `declined` (keep the file, the reasoning stays on record). `/implement-spec` stops on an intent that isn't accepted.
+`proposed` (an idea parked, not yet decided), `accepted` (going ahead), or `declined` (keep the file, the reasoning stays on record). `/implement` stops on an intent that isn't accepted.
 
 ### `status` on spec and plan artifacts
 

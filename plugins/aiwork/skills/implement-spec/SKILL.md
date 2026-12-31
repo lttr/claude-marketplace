@@ -1,9 +1,11 @@
 ---
 name: implement-spec
-description: Implement a whole spec by orchestrating subagents over its ticket graph; auto-detects the most recent task folder when no argument is given.
+description: Deprecated, use /aiwork:implement. Implements a whole spec by orchestrating subagents over its ticket graph; auto-detects the most recent task folder when no argument is given.
 disable-model-invocation: true
 argument-hint: [spec-or-task-folder-path]
 ---
+
+> **Deprecated.** `/aiwork:implement` takes a whole spec or task folder in one session. This skill stays for a large graph of truly independent tickets, where parallel worktrees pay for their cost.
 
 ## Flow at a glance
 
@@ -26,7 +28,7 @@ Follows the `aiwork-protocol` skill. Don't enter plan mode: the spec and tickets
 
 `$ARGUMENTS` is a spec/PRD or task folder path. With no args, find the most recently modified task folder (per `aiwork-protocol` conventions). Resolve it to an **absolute path** and use that everywhere, including in subagent prompts. Locate the `tickets/` subfolder:
 
-- **No tickets** → suggest `/to-tickets`, or `/implement <spec>` if the spec is small enough for one pass. Stop.
+- **No tickets** → suggest `/implement <spec>`. Stop.
 - **All tickets `done` but no `review.md`** → go straight to Wrap-up (§5).
 - Nothing found → tell the user and stop.
 

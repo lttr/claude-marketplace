@@ -8,8 +8,8 @@ Convention for organizing AI work artifacts in a repository-local `.aiwork/` fol
 - **triage** - Assess requirement completeness (ticket id/URL, pasted text, `.md` path, or empty), explore code + docs, ask clarifying questions, write a report; tracker- and storage-agnostic
 - **to-spec** - Turn the current conversation into a spec, saved per the aiwork protocol
 - **to-tickets** - Break a plan, spec, or conversation into vertical-slice tickets with blocking edges
-- **implement** - Implement a single ticket or a small inline change in one pass
-- **implement-spec** - Implement a whole spec by orchestrating subagents over its ticket graph; auto-detects the most recent task folder
+- **implement** - Implement a ticket, a whole spec, or an inline task in one session: implement, simplify in its own commit, review, verify
+- **implement-spec** - Deprecated in favour of `implement`. Implement a whole spec by orchestrating subagents over its ticket graph; auto-detects the most recent task folder
 - **next-steps** - Read-only status overview of a task folder: ticket frontier, spec status, what awaits the human, and the one next slash command
 - **code-review-diff** - Read-only, pure git-native review of the current branch / staged changes / a git ref / a diff file
 - **grill-with-docs** - Grilling session that challenges a plan against the domain model (glossary, ADRs) and updates the docs
@@ -25,7 +25,7 @@ The workflow skills reference the `aiwork-protocol` skill for folder and artifac
 
 Work starts with an `intent.md`: what someone wants, in their own words, before anyone decides how. A sentence is enough. Its `status` tells a parked idea from an accepted one.
 
-There is no skill for it. "Save my intent" and the `aiwork-protocol` skill do the rest. `/to-spec` answers it, and `/implement-spec` won't run until it is accepted.
+There is no skill for it. "Save my intent" and the `aiwork-protocol` skill do the rest. `/to-spec` answers it, and `/implement` won't start until it is accepted.
 
 ## Worktree bootstrap
 
@@ -33,7 +33,7 @@ There is no skill for it. "Save my intent" and the `aiwork-protocol` skill do th
 
 ## The verified-gate hook
 
-`/implement` and `/implement-spec` end each ticket with passes only an agent can run: drive the app against the acceptance criteria, judge the UX, review the code. Tests and lint are deterministic and belong to the project's own pre-commit hook. This hook covers the rest: not whether the pass was done well, but whether it was done at all.
+`/implement` ends with passes only an agent can run: drive the app against the acceptance criteria, judge the UX, review the code. Tests and lint are deterministic and belong to the project's own pre-commit hook. This hook covers the rest: not whether the pass was done well, but whether it was done at all.
 
 `hooks/hooks.json` registers `hooks/verified-gate.mjs` on `Stop` and `SubagentStop`. It scans tickets and review reports touched recently (uncommitted, or changed in `HEAD`) across every worktree of the repo, since implementer subagents work in their own. It holds the turn open (exit 2) when:
 
