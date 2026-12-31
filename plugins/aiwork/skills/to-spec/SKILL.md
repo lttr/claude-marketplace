@@ -75,7 +75,7 @@ A description of the things that are out of scope for this spec.
 
 Decisions the spec had to leave open. Typically the intent contradicts an ADR, the glossary, or the codebase, or the choice belongs to someone outside this session, such as a policy or budget decision. One line per concern, including who needs to decide.
 
-Writing them down instead of quietly picking a side keeps the spec honest. Omit when empty. `/implement-spec` stops on it otherwise.
+Writing them down instead of quietly picking a side keeps the spec honest. Omit when empty. `/implement` stops to ask about design-shaping ones.
 
 ## Further Notes
 

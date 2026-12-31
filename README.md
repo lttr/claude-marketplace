@@ -92,8 +92,8 @@ Repository-local `.aiwork/` folder convention for AI-assisted workflows, plus th
 - `triage` - Assess requirement completeness (ticket id/URL, pasted text, `.md` path, or empty); tracker- and storage-agnostic
 - `to-spec` - Turn a rough idea into a written spec
 - `to-tickets` - Break a spec into implementable tickets
-- `implement` - Work a single ticket or small inline change to completion in one pass
-- `implement-spec` - Implement a whole spec by orchestrating subagents over its ticket graph
+- `implement` - Implement a ticket, a whole spec, or an inline task in one session: implement, simplify in its own commit, review, verify
+- `implement-spec` - Deprecated in favour of `implement`. Implement a whole spec by orchestrating subagents over its ticket graph
 - `next-steps` - Read-only status overview of a task folder: ticket frontier, spec status, what awaits the human, and the next slash command
 - `code-review-diff` - Read-only, pure git-native review of branch / staged / git ref / diff file
 - `grill-with-docs` - Interrogate a design against docs, ADRs, and glossary

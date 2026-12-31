@@ -87,4 +87,4 @@ Avoid specific file paths or code snippets — they go stale fast. Exception: if
 
 ## Working the tickets
 
-Work the **frontier**: any ticket whose blockers are all `done`. For a purely linear chain that means top to bottom. Implement one ticket at a time in a fresh session, updating its `status` as you go, and clearing context between tickets.
+Work the **frontier**: any ticket whose blockers are all `done`. For a purely linear chain that means top to bottom. `/implement <task-folder>` works through all of them in one session. When the whole set is too big for one pull request, run `/implement` on one ticket at a time, each in a fresh session.

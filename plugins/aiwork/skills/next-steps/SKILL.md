@@ -40,12 +40,12 @@ Brief. Print, in order:
 3. **Next action**, exactly one line, first match wins:
    - intent not `accepted` → decide the intent (`/aiwork:to-spec` waits on it)
    - no spec and no tickets → `/aiwork:to-spec`
-   - spec with open questions / Open Concerns → resolve them; `/aiwork:implement-spec` stops on them
-   - spec, no tickets, not small → `/aiwork:to-tickets`; small → `/aiwork:implement <spec>`
-   - frontier non-empty → `/aiwork:implement-spec`, or `/aiwork:implement tickets/<NN>` naming the first frontier ticket
-   - a ticket `in-progress` → resume it
-   - all tickets `done`, no `review*.md` → `/aiwork:implement-spec` runs the wrap-up review
+   - spec with open questions / Open Concerns → resolve them; `/aiwork:implement` asks about them
+   - spec `not-started` or without a status, no tickets → `/aiwork:implement <spec>`; suggest `/aiwork:to-tickets` first only when it is too big for one pull request
+   - frontier non-empty → `/aiwork:implement <task-folder>`, or `/aiwork:implement tickets/<NN>` for the first frontier ticket alone
+   - a ticket or a ticketless spec `in-progress` → `/aiwork:implement` on it resumes the work
    - spec `agent-done` → the human exercises the feature and reads the code, then sets `done`
    - spec `done` → all done
+   - all tickets `done`, spec has no closing status → the human checks the feature, then sets the spec to `done`
    - spec `blocked` or every remaining ticket blocked → name the blocker
 4. **Needs a human**: only if any exist — `blocked_by` causes, unresolved implementation notes, `done` tickets with unticked criteria or without an on-app `verified` pass (`behaviour` / `ux` / `human`), a review whose `reviewed_sha` is missing.
